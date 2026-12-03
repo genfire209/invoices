@@ -1,0 +1,338 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; connect-src 'none'; base-uri 'none'; object-src 'none'">
+  <meta name="referrer" content="no-referrer">
+  <meta name="color-scheme" content="light">
+  <meta name="theme-color" content="#eef0f3">
+  <meta name="description" content="Keep vendor details and create, print and track invoices.">
+  <title>Invoices</title>
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,100..900&family=Courier+Prime:wght@700&display=swap">
+  <link rel="stylesheet" href="styles.css">
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#main" id="skip-link">Skip to content</a>
+
+  <main id="main" tabindex="-1">
+
+    <!-- ============ Landing: vendor list ============ -->
+    <section class="view view-list" id="view-list" aria-labelledby="list-title" hidden>
+      <header class="masthead">
+        <h1 class="masthead-title" id="list-title" tabindex="-1">Invoices</h1>
+        <a class="button button-primary" href="#/vendors/new">
+          <svg class="icon" viewBox="0 0 20 20" aria-hidden="true" focusable="false"><path d="M10 4v12M4 10h12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+          New vendor
+        </a>
+      </header>
+
+      <p class="flash" data-flash role="status" aria-live="polite"></p>
+
+      <section class="block" aria-labelledby="vendors-title">
+        <div class="block-head">
+          <h2 class="block-title" id="vendors-title">Vendors</h2>
+          <span class="block-count" id="vendor-count"></span>
+        </div>
+        <ul class="ledger" id="vendor-list" hidden></ul>
+        <div class="empty" id="vendor-empty" hidden>
+          <p class="empty-title">No vendors yet</p>
+          <p class="empty-body">Add a vendor to keep their address and contact details ready for invoices. The first one gets ID <span class="stamp stamp-inline" translate="no">v001</span>.</p>
+          <a class="button" href="#/vendors/new">Add your first vendor</a>
+        </div>
+        <p class="storage-note">Vendors and invoices are saved in this browser on this device.</p>
+      </section>
+    </section>
+
+    <!-- ============ Vendor form: new + update ============ -->
+    <section class="view view-narrow" id="view-vendor-form" aria-labelledby="vendor-form-title" hidden>
+      <a class="back-link" id="vendor-form-back" href="#/">
+        <svg class="icon" viewBox="0 0 20 20" aria-hidden="true" focusable="false"><path d="M12.5 4.5 7 10l5.5 5.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        <span id="vendor-form-back-label">Invoices</span>
+      </a>
+
+      <header class="form-head">
+        <h1 class="form-title" id="vendor-form-title" tabindex="-1">New vendor</h1>
+        <div class="id-preview">
+          <span class="stamp stamp-large" id="vendor-form-id" translate="no">v001</span>
+          <p class="id-note" id="vendor-form-id-note">Vendor ID, assigned when you save</p>
+        </div>
+      </header>
+
+      <div class="error-summary" id="vendor-errors" tabindex="-1" role="alert" aria-labelledby="vendor-errors-title" hidden>
+        <h2 class="error-summary-title" id="vendor-errors-title">Fix these to save the vendor</h2>
+        <ul class="error-summary-list"></ul>
+      </div>
+
+      <form class="sheet" id="vendor-form" novalidate>
+        <fieldset class="group">
+          <legend class="group-title">Vendor</legend>
+          <div class="field">
+            <label class="label" for="name">Vendor name</label>
+            <input class="input" id="name" name="name" type="text" autocomplete="organization" required aria-describedby="name-error" maxlength="120">
+            <p class="field-error" id="name-error" hidden></p>
+          </div>
+          <div class="field">
+            <label class="label" for="contactPerson">Contact person <span class="optional">(optional)</span></label>
+            <input class="input" id="contactPerson" name="contactPerson" type="text" autocomplete="name" maxlength="120">
+          </div>
+        </fieldset>
+
+        <fieldset class="group">
+          <legend class="group-title">Address</legend>
+          <div class="field">
+            <label class="label" for="line1">Street address line 1</label>
+            <input class="input" id="line1" name="line1" type="text" autocomplete="address-line1" required aria-describedby="line1-error" maxlength="160">
+            <p class="field-error" id="line1-error" hidden></p>
+          </div>
+          <div class="field">
+            <label class="label" for="line2">Street address line 2 <span class="optional">(optional)</span></label>
+            <input class="input" id="line2" name="line2" type="text" autocomplete="address-line2" aria-describedby="line2-hint" maxlength="160">
+            <p class="hint" id="line2-hint">Suite, unit, floor or building</p>
+          </div>
+          <div class="field-row">
+            <div class="field">
+              <label class="label" for="city">City</label>
+              <input class="input" id="city" name="city" type="text" autocomplete="address-level2" required aria-describedby="city-error" maxlength="80">
+              <p class="field-error" id="city-error" hidden></p>
+            </div>
+            <div class="field">
+              <label class="label" for="state">State / province / region <span class="optional">(optional)</span></label>
+              <input class="input" id="state" name="state" type="text" autocomplete="address-level1" maxlength="80">
+            </div>
+          </div>
+          <div class="field-row">
+            <div class="field">
+              <label class="label" for="postalCode">Postal code <span class="optional">(optional)</span></label>
+              <input class="input input-short" id="postalCode" name="postalCode" type="text" autocomplete="postal-code" spellcheck="false" maxlength="16">
+            </div>
+            <div class="field">
+              <label class="label" for="country">Country</label>
+              <input class="input" id="country" name="country" type="text" autocomplete="country-name" required aria-describedby="country-error" maxlength="80">
+              <p class="field-error" id="country-error" hidden></p>
+            </div>
+          </div>
+        </fieldset>
+
+        <fieldset class="group">
+          <legend class="group-title">Contact</legend>
+          <div class="field">
+            <span class="label" id="phone-label">Phone number <span class="optional">(optional)</span></span>
+            <div class="phone" role="group" aria-labelledby="phone-label">
+              <div class="phone-part">
+                <label class="sublabel" for="phoneCode">Country code</label>
+                <input class="input" id="phoneCode" name="phoneCode" type="text" inputmode="tel" autocomplete="tel-country-code" spellcheck="false" maxlength="8" aria-describedby="phoneCode-error" placeholder="+1…">
+              </div>
+              <div class="phone-part">
+                <label class="sublabel" for="phoneNumber">Number</label>
+                <input class="input" id="phoneNumber" name="phoneNumber" type="tel" inputmode="tel" autocomplete="tel-national" maxlength="24" aria-describedby="phoneNumber-error" placeholder="555 010 0199…">
+              </div>
+            </div>
+            <p class="field-error" id="phoneCode-error" hidden></p>
+            <p class="field-error" id="phoneNumber-error" hidden></p>
+          </div>
+          <div class="field">
+            <label class="label" for="email">Email address <span class="optional">(optional)</span></label>
+            <input class="input" id="email" name="email" type="email" inputmode="email" autocomplete="email" spellcheck="false" autocapitalize="off" maxlength="254" aria-describedby="email-error" placeholder="billing@example.com…">
+            <p class="field-error" id="email-error" hidden></p>
+          </div>
+        </fieldset>
+
+        <div class="actions">
+          <button class="button button-primary" type="submit" id="vendor-save">Save vendor</button>
+          <a class="button button-quiet" id="vendor-cancel" href="#/">Cancel</a>
+        </div>
+      </form>
+    </section>
+
+    <!-- ============ Vendor details ============ -->
+    <section class="view" id="view-vendor" aria-labelledby="vendor-title" hidden>
+      <a class="back-link" href="#/">
+        <svg class="icon" viewBox="0 0 20 20" aria-hidden="true" focusable="false"><path d="M12.5 4.5 7 10l5.5 5.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        Invoices
+      </a>
+
+      <p class="flash" data-flash role="status" aria-live="polite"></p>
+
+      <header class="vendor-head">
+        <div class="vendor-name-row">
+          <span class="stamp stamp-large" id="vendor-id" translate="no"></span>
+          <h1 class="vendor-title" id="vendor-title" tabindex="-1"></h1>
+        </div>
+        <div class="toolbar">
+          <a class="button button-primary" id="vendor-new-invoice" href="#/">
+            <svg class="icon" viewBox="0 0 20 20" aria-hidden="true" focusable="false"><path d="M10 4v12M4 10h12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+            Create invoice
+          </a>
+          <a class="button" id="vendor-edit" href="#/">Update vendor</a>
+          <button class="button button-danger toolbar-end" type="button" id="vendor-delete">Delete vendor</button>
+        </div>
+      </header>
+
+      <dl class="details sheet" id="vendor-details"></dl>
+
+      <section class="block" aria-labelledby="invoices-title">
+        <div class="block-head">
+          <h2 class="block-title" id="invoices-title">Invoices</h2>
+          <span class="block-count" id="invoice-count"></span>
+        </div>
+        <ul class="ledger invoice-list" id="invoice-list" hidden></ul>
+        <div class="empty empty-compact" id="invoice-empty" hidden>
+          <p class="empty-title">No invoices yet</p>
+          <p class="empty-body">Invoices you create for this vendor are listed here.</p>
+        </div>
+      </section>
+    </section>
+
+    <!-- ============ Invoice form: new + update ============ -->
+    <section class="view" id="view-invoice" aria-labelledby="invoice-title" hidden>
+      <a class="back-link" id="invoice-back" href="#/">
+        <svg class="icon" viewBox="0 0 20 20" aria-hidden="true" focusable="false"><path d="M12.5 4.5 7 10l5.5 5.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        <span id="invoice-back-label"></span>
+      </a>
+
+      <p class="flash" data-flash role="status" aria-live="polite"></p>
+
+      <header class="form-head">
+        <div>
+          <h1 class="form-title" id="invoice-title" tabindex="-1">New invoice</h1>
+          <p class="form-sub" id="invoice-for"></p>
+        </div>
+        <div class="id-preview">
+          <span class="stamp stamp-large" id="invoice-id" translate="no"></span>
+          <p class="id-note" id="invoice-id-note"></p>
+        </div>
+      </header>
+
+      <div class="toolbar toolbar-invoice" id="invoice-tools" hidden>
+        <button class="button" type="button" id="invoice-print">
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M7 9V3h10v6M7 18H5a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2M7 14h10v7H7z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>
+          Print
+        </button>
+        <button class="button button-danger toolbar-end" type="button" id="invoice-delete">Delete invoice</button>
+      </div>
+
+      <div class="error-summary" id="invoice-errors" tabindex="-1" role="alert" aria-labelledby="invoice-errors-title" hidden>
+        <h2 class="error-summary-title" id="invoice-errors-title">Fix these to save the invoice</h2>
+        <ul class="error-summary-list"></ul>
+      </div>
+
+      <form class="sheet" id="invoice-form" novalidate>
+        <div class="group">
+          <div class="field">
+            <label class="label" for="currency">Currency</label>
+            <input class="input input-currency" id="currency" name="currency" type="text" list="currency-options" autocomplete="off" spellcheck="false" autocapitalize="characters" maxlength="3" aria-describedby="currency-hint currency-error">
+            <p class="hint" id="currency-hint">3-letter code, like USD, EUR or INR</p>
+            <p class="field-error" id="currency-error" hidden></p>
+            <datalist id="currency-options"></datalist>
+          </div>
+        </div>
+
+        <div class="group">
+          <h2 class="group-heading" id="lines-title">Line items</h2>
+
+          <div class="table-wrap" id="lines-wrap" hidden>
+            <table class="lines" aria-labelledby="lines-title">
+              <thead>
+                <tr>
+                  <th scope="col" class="num">No.</th>
+                  <th scope="col">Description</th>
+                  <th scope="col" class="num">Quantity</th>
+                  <th scope="col" class="num">Unit price</th>
+                  <th scope="col" class="num">Price before tax</th>
+                  <th scope="col" class="num">Tax</th>
+                  <th scope="col" class="num">Price after tax</th>
+                  <th scope="col"><span class="visually-hidden">Actions</span></th>
+                </tr>
+              </thead>
+              <tbody id="lines-body"></tbody>
+              <tfoot id="lines-foot"></tfoot>
+            </table>
+          </div>
+
+          <p class="field-error" id="lines-error" hidden></p>
+
+          <div class="line-editor" id="line-editor" role="group" aria-labelledby="line-editor-title" hidden>
+            <p class="line-editor-title" id="line-editor-title">
+              <span class="line-serial" id="line-serial">1</span>
+              <span id="line-editor-label">New line item</span>
+            </p>
+            <div class="field">
+              <label class="label" for="lineDescription">Description</label>
+              <input class="input" id="lineDescription" type="text" autocomplete="off" maxlength="300" aria-describedby="lineDescription-error">
+              <p class="field-error" id="lineDescription-error" hidden></p>
+            </div>
+            <div class="line-grid">
+              <div class="field">
+                <label class="label" for="lineQuantity">Quantity</label>
+                <input class="input num-input" id="lineQuantity" type="text" inputmode="decimal" autocomplete="off" maxlength="16" aria-describedby="lineQuantity-error">
+                <p class="field-error" id="lineQuantity-error" hidden></p>
+              </div>
+              <div class="field">
+                <label class="label" for="lineUnitPrice">Unit price</label>
+                <input class="input num-input" id="lineUnitPrice" type="text" inputmode="decimal" autocomplete="off" maxlength="20" aria-describedby="lineUnitPrice-error">
+                <p class="field-error" id="lineUnitPrice-error" hidden></p>
+              </div>
+              <div class="field">
+                <label class="label" for="lineTax">Tax (%) <span class="optional">(optional)</span></label>
+                <input class="input num-input" id="lineTax" type="text" inputmode="decimal" autocomplete="off" maxlength="8" aria-describedby="lineTax-error" placeholder="0…">
+                <p class="field-error" id="lineTax-error" hidden></p>
+              </div>
+            </div>
+            <div class="line-totals">
+              <div class="computed">
+                <span class="computed-label" id="lineBefore-label">Price before tax</span>
+                <output class="computed-value" id="lineBefore" aria-labelledby="lineBefore-label">—</output>
+              </div>
+              <div class="computed">
+                <span class="computed-label" id="lineAfter-label">Price after tax</span>
+                <output class="computed-value" id="lineAfter" aria-labelledby="lineAfter-label">—</output>
+                <span class="computed-note" id="lineTaxNote"></span>
+              </div>
+            </div>
+            <div class="line-actions">
+              <button class="button" type="button" id="line-save">Save line item</button>
+              <button class="button button-quiet" type="button" id="line-cancel">Cancel</button>
+            </div>
+          </div>
+
+          <button class="button add-line" type="button" id="line-add" hidden>
+            <svg class="icon" viewBox="0 0 20 20" aria-hidden="true" focusable="false"><path d="M10 4v12M4 10h12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+            Add line item
+          </button>
+        </div>
+
+        <div class="actions">
+          <button class="button button-primary" type="submit" id="invoice-save">Save invoice</button>
+          <a class="button button-quiet" id="invoice-cancel" href="#/">Cancel</a>
+        </div>
+      </form>
+    </section>
+
+    <!-- ============ Not found ============ -->
+    <section class="view view-narrow" id="view-missing" aria-labelledby="missing-title" hidden>
+      <h1 class="form-title" id="missing-title" tabindex="-1"></h1>
+      <p class="missing-body" id="missing-body"></p>
+      <a class="button" href="#/">Back to invoices</a>
+    </section>
+  </main>
+
+  <!-- Filled just before printing; the only thing on paper -->
+  <div class="print-root" id="print-root"></div>
+
+  <dialog class="dialog" id="confirm-dialog" aria-labelledby="confirm-title" aria-describedby="confirm-body">
+    <h2 class="dialog-title" id="confirm-title"></h2>
+    <p class="dialog-body" id="confirm-body"></p>
+    <div class="dialog-actions">
+      <button class="button" type="button" id="confirm-cancel"></button>
+      <button class="button button-danger-solid" type="button" id="confirm-ok"></button>
+    </div>
+  </dialog>
+
+  <noscript><p class="noscript">This app needs JavaScript to save vendors and invoices.</p></noscript>
+</body>
+</html>
