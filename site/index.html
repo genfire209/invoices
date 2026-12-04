@@ -3,32 +3,42 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; connect-src 'none'; base-uri 'none'; object-src 'none'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self' data:; connect-src 'none'; base-uri 'none'; object-src 'none'">
   <meta name="referrer" content="no-referrer">
-  <meta name="color-scheme" content="light">
-  <meta name="theme-color" content="#eef0f3">
+  <meta name="color-scheme" content="dark">
+  <meta name="theme-color" content="#000000">
   <meta name="description" content="Keep vendor details and create, print and track invoices.">
   <title>Invoices</title>
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,100..900&family=Courier+Prime:wght@700&display=swap">
   <link rel="stylesheet" href="styles.css">
   <script src="app.js" defer></script>
 </head>
 <body>
   <a class="skip-link" href="#main" id="skip-link">Skip to content</a>
 
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="wordmark" href="#/"><span class="wordmark-mark" aria-hidden="true"></span>INVOICES</a>
+    </div>
+  </header>
+
   <main id="main" tabindex="-1">
 
     <!-- ============ Landing: vendor list ============ -->
     <section class="view view-list" id="view-list" aria-labelledby="list-title" hidden>
-      <header class="masthead">
-        <h1 class="masthead-title" id="list-title" tabindex="-1">Invoices</h1>
-        <a class="button button-primary" href="#/vendors/new">
-          <svg class="icon" viewBox="0 0 20 20" aria-hidden="true" focusable="false"><path d="M10 4v12M4 10h12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
-          New vendor
-        </a>
+      <header class="hero">
+        <div class="eyebrows">
+          <p class="eyebrow">Vendor ledger</p>
+          <p class="eyebrow eyebrow-end" id="list-stats"></p>
+        </div>
+        <h1 class="hero-title" id="list-title" tabindex="-1">Invoices<span class="hero-dot" aria-hidden="true">.</span></h1>
+        <div class="hero-foot">
+          <p class="hero-sub">Keep every vendor in one place.<br>Write, track and print their invoices.</p>
+          <a class="button button-primary" href="#/vendors/new">
+            New vendor
+            <svg class="icon" viewBox="0 0 20 20" aria-hidden="true" focusable="false"><path d="M10 4v12M4 10h12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+          </a>
+        </div>
       </header>
 
       <p class="flash" data-flash role="status" aria-live="polite"></p>
@@ -159,8 +169,12 @@
       <p class="flash" data-flash role="status" aria-live="polite"></p>
 
       <header class="vendor-head">
-        <div class="vendor-name-row">
-          <span class="stamp stamp-large" id="vendor-id" translate="no"></span>
+        <div class="vendor-card">
+          <div class="card-labels">
+            <span>Vendor</span>
+            <span id="vendor-added"></span>
+          </div>
+          <p class="vendor-bigid" id="vendor-id" translate="no"></p>
           <h1 class="vendor-title" id="vendor-title" tabindex="-1"></h1>
         </div>
         <div class="toolbar">

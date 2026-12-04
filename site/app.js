@@ -372,6 +372,7 @@
     list.hidden = vendors.length === 0;
     $('vendor-empty').hidden = vendors.length > 0;
     $('vendor-count').textContent = vendors.length ? plural(vendors.length, 'vendor', 'vendors') : '';
+    $('list-stats').textContent = `${plural(vendors.length, 'vendor', 'vendors')} • ${plural(store.invoices.length, 'invoice', 'invoices')}`;
     const highlight = pendingFlash?.highlight;
     show('view-list', null, 'list-title', silent);
     if (highlight) markNew(list.querySelector(`[data-id="${CSS.escape(highlight)}"]`));
@@ -556,8 +557,8 @@
       detailRow('Address', addressLines(v.address).map((line) => el('span', { class: 'address-line', text: line }))),
       detailRow('Phone', phone && el('a', { href: `tel:${phone.replace(/[^\d+]/g, '')}`, text: phone })),
       detailRow('Email', v.email && el('a', { href: `mailto:${v.email}`, text: v.email })),
-      detailRow('Added', fmtDate(v.createdAt)),
     );
+    $('vendor-added').textContent = `Added ${fmtDate(v.createdAt)}`;
 
     const invoices = invoicesOf(store, v.id).sort((a, b) => idNumber(b.id) - idNumber(a.id));
     const list = $('invoice-list');
@@ -1199,4 +1200,6 @@
   let initialLoad = true;
   handleRoute();
   initialLoad = false;
+  // The title's entrance plays once per visit, not on every return to the list.
+  setTimeout(() => document.documentElement.classList.add('entered'), 1400);
 })();

@@ -1,6 +1,6 @@
 # Invoices
 
-A small web app for keeping vendor details and writing, tracking and printing invoices for them.
+A small web app for keeping vendor details and writing, tracking and printing invoices for them. Styled after the RED 13115 BRAVES site: black, one red, big tight type.
 
 **Live:** https://genfire209.github.io/invoices/
 
